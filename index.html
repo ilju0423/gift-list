@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>잠긴 페이지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#ffd43a;color:#1b1813;font:17px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+form{width:min(320px,100%)}label{display:block;font-size:26px;font-weight:700;margin-bottom:14px}
+input,button{width:100%;height:54px;font:inherit;border:2px solid #1b1813;border-radius:6px}input{font-size:24px;text-align:center;letter-spacing:.3em;background:#fff;color:#1b1813}button{margin-top:10px;background:#1b1813;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #1467d8;outline-offset:2px}p{min-height:26px;margin:10px 0 0}
+</style></head><body><form id="f"><label for="k">암호를 입력하세요</label><input id="k" type="password" inputmode="numeric" autocomplete="off" required autofocus><button id="b">열기</button><p id="m" role="status"></p></form>
+<script>
+{
+const $=i=>document.getElementById(i),salt=Uint8Array.from(atob("VTNgePUDfe8j9C4KsbwBoQ=="),c=>c.charCodeAt()),T=new TextEncoder;
+const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const files={},file=n=>files[n]??=fetch(n+'.bin').then(r=>{if(!r.ok)throw Error('net');return r.arrayBuffer()}).catch(e=>{delete files[n];throw Error('net')});
+const get=async(key,n)=>{const b=await file(n);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:T.encode(n)},key,b.slice(12))};
+const enter=async raw=>{const key=await imp(raw),h=new TextDecoder().decode(await get(key,'a'));window.__get=n=>get(key,n);try{sessionStorage.setItem('gk',btoa(String.fromCharCode(...new Uint8Array(raw))))}catch{}document.open();document.write(h);document.close()};
+$('f').addEventListener('submit',async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='여는 중이에요';
+ try{const p=await crypto.subtle.importKey('raw',T.encode($('k').value.trim()),'PBKDF2',false,['deriveBits']);await enter(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:1000000},p,256))}
+ catch(x){$('m').textContent=x.message==='net'?'파일을 불러오지 못했어요. 다시 눌러 주세요.':'암호가 맞지 않아요.';$('b').disabled=false;$('k').select()}});
+let g;try{g=sessionStorage.getItem('gk')}catch{}
+if(g)enter(Uint8Array.from(atob(g),c=>c.charCodeAt())).catch(()=>{try{sessionStorage.removeItem('gk')}catch{}});
+}
+</script></body></html>
